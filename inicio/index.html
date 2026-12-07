@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lobster&family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Montserrat:wght@400;500;600;700;800&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="home.css?v=7">
+<link rel="stylesheet" href="home.css?v=9">
 
 <!-- MEDICIÓN: pega aquí la etiqueta de Google Analytics 4 (G-XXXXXXX) y, si hay pauta, el píxel de Meta.
      Los botones ya mandan eventos: whatsapp_click, cta_click y directions_click. -->
@@ -259,32 +259,36 @@
 
 <a class="barra-movil" data-ev="whatsapp_click" data-src="barra_movil" href="https://wa.me/525554327820?text=Hola%2C%20quiero%20reservar%20una%20mesa%20en%20El%20Taquito%20para%20__%20personas%20el%20d%C3%ADa%20__%20a%20las%20__.%20(Vengo%20de%20la%20p%C3%A1gina)" target="_blank" rel="noopener">Reserva por WhatsApp</a>
 
-<!-- Pop de promociones: sale una vez por visita. Promociones acordadas el 19-nov (Estrategia 360°, 10.3) -->
+<!-- Pop de promociones: sale una vez por visita. Promociones acordadas el 19-nov (Estrategia 360°, 10.3).
+     Cambia según el día y la hora de CDMX: lunes a jueves (2×1 de 6 a 6:30), viernes (botella) y fin de semana (sin promociones).
+     Para probar un día y hora: ?promo=DIA,HHMM (0 domingo … 6 sábado), p. ej. ?promo=5,1400 -->
 <div class="promo-pop" id="promoPop" role="dialog" aria-modal="true" aria-labelledby="ppTitulo" hidden>
   <div class="pp-fondo" data-cerrar></div>
   <div class="pp-caja">
     <button class="pp-x" type="button" data-cerrar aria-label="Cerrar promociones">×</button>
     <div class="pp-cuerpo">
-    <div class="eyebrow pp-ey">Promociones de la casa</div>
+    <div class="eyebrow pp-ey" id="ppEy">Promociones de la casa</div>
+    <p class="pp-aviso" id="ppAviso" hidden></p>
     <div class="pp-grid">
     <div class="pp-estrella">
-      <span class="pp-chela" aria-hidden="true">🍻</span>
+      <span class="pp-chela" id="ppIcono" aria-hidden="true">🍻</span>
       <h2 id="ppTitulo">Llega de 6 a 6:30 <span>y la cerveza es 2×1</span></h2>
-      <p>Lunes a jueves. La salida de la oficina sabe mejor en una casa de 1917.</p>
+      <p id="ppTexto">Lunes a jueves. La salida de la oficina sabe mejor en una casa de 1917.</p>
       <b class="pp-reloj" id="ppReloj"></b>
     </div>
-    <ul class="pp-lista">
-      <li><b>2×1 en coctelería</b><span>Lunes a jueves · 3 a 7 pm · tequila, ron o brandy</span></li>
-      <li><b>3×2 en cerveza</b><span>Lunes a jueves · 3 a 6 pm y 6:30 a 7 pm</span></li>
-      <li><b>Menú ejecutivo $159</b><span>Lunes a jueves · 1 a 4 pm · sopa, arroz, plato fuerte, postre y agua</span></li>
-      <li><b>Viernes de botella</b><span>En la compra de una botella, Entremés Licenciado de cortesía</span></li>
-      <li><b>Tu postal de Intercambio con Sabor</b><span>Créala y llévate 2×1 en bebidas o 10% en tu consumo · lunes a viernes · <a href="https://eltaquito.com.mx/postal/#crea" data-ev="cta_click" data-src="popup_postal">crear mi postal</a></span></li>
+    <ul class="pp-lista" id="ppLista">
+      <li data-solo="vie" data-d="1234" data-h="1080-1110" hidden><b>2×1 en cerveza</b><span>Lunes a jueves · 6 a 6:30 pm</span></li>
+      <li data-d="1234" data-h="900-1140"><b>2×1 en coctelería</b><span>Lunes a jueves · 3 a 7 pm · tequila, ron o brandy</span></li>
+      <li data-d="1234" data-h="900-1080,1110-1140"><b>3×2 en cerveza</b><span>Lunes a jueves · 3 a 6 pm y 6:30 a 7 pm</span></li>
+      <li data-d="1234" data-h="780-960"><b>Menú ejecutivo $159</b><span>Lunes a jueves · 1 a 4 pm · sopa, arroz, plato fuerte, postre y agua</span></li>
+      <li data-oculto="vie" data-d="5" data-h="780-1320"><b>Viernes de botella</b><span>En la compra de una botella, Entremés Licenciado de cortesía</span></li>
+      <li data-d="12345" data-h="780-1320"><b>Tu postal de Intercambio con Sabor</b><span>Créala y llévate 2×1 en bebidas o 10% en tu consumo · lunes a viernes · <a href="https://eltaquito.com.mx/postal/#crea" data-ev="cta_click" data-src="popup_postal">crear mi postal</a></span></li>
     </ul>
     </div>
-    <p class="pp-letra">Promociones no acumulables. Una promoción por cliente. Válidas en los días y horarios indicados, hasta agotar existencias.</p>
+    <p class="pp-letra">Promociones no acumulables. Una promoción por cliente. Válidas en los días y horarios indicados, hasta agotar existencias. Sábado y domingo no hay promociones.</p>
     </div>
     <div class="pp-pie">
-    <a class="btn btn-rojo pp-cta" data-ev="whatsapp_click" data-src="popup" href="https://wa.me/525554327820?text=Hola%2C%20vengo%20de%20la%20p%C3%A1gina%20por%20el%202%C3%971%20en%20cerveza%20de%206%20a%206%3A30.%20Quiero%20apartar%20mesa%20para%20__%20personas%20el%20d%C3%ADa%20__." target="_blank" rel="noopener">Aparta tu mesa de las 6</a>
+    <a class="btn btn-rojo pp-cta" id="ppCta" data-ev="whatsapp_click" data-src="popup" href="https://wa.me/525554327820" target="_blank" rel="noopener">Aparta tu mesa de las 6</a>
     <button class="pp-cerrar" type="button" data-cerrar><span class="pp-largo">Ver la página</span><span class="pp-corto">Cerrar</span></button>
     </div>
   </div>
@@ -294,24 +298,62 @@
 (function () {
   /* Pop de promociones: una vez por visita, se cierra con la X, el fondo, «Ver la página» o Esc */
   var pop = document.getElementById('promoPop'); if (!pop) return;
+  var $ = function (id) { return document.getElementById(id); };
   var visto = false; try { visto = sessionStorage.getItem('tqPromoPop') === '1'; } catch (e) {}
+  var prueba = (location.search.match(/[?&]promo=(\d),(\d{3,4})/) || []);
+  if (prueba.length) visto = false;
   function horaCDMX() {
+    if (prueba.length) { var hh = +prueba[2]; return { dia: +prueba[1], min: Math.floor(hh / 100) * 60 + hh % 100 }; }
     var p = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/Mexico_City', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' })
       .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
-    return { dia: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday), min: (+p.hour) * 60 + (+p.minute) };
+    return { dia: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday), min: (+p.hour % 24) * 60 + (+p.minute) };
   }
-  function reloj() {
-    var t = horaCDMX(), lj = t.dia >= 1 && t.dia <= 4, el = document.getElementById('ppReloj'), txt;
-    if (lj && t.min >= 1080 && t.min < 1110) txt = '¡Es ahora! Quedan ' + (1110 - t.min) + ' minutos';
-    else if (lj && t.min < 1080) { var f = 1080 - t.min, h = Math.floor(f / 60), m = f % 60; txt = 'Hoy · empieza en ' + (h ? h + ' h ' : '') + m + ' min'; }
-    else txt = t.dia >= 0 && t.dia <= 3 && !(lj && t.min >= 1110) ? 'Hoy a las 6:00 pm' : (t.dia >= 0 && t.dia <= 3 ? 'Mañana a las 6:00 pm' : 'El lunes a las 6:00 pm');
-    el.textContent = txt; el.classList.toggle('ahora', /Es ahora/.test(txt));
+  function falta(m) { var h = Math.floor(m / 60), r = m % 60; return ((h ? h + ' h ' : '') + (r || !h ? r + ' min' : '')).trim(); }
+  function wa(t) { return 'https://wa.me/525554327820?text=' + encodeURIComponent(t); }
+  var CERVEZA = { icono: '🍻', titulo: 'Llega de 6 a 6:30 <span>y la cerveza es 2×1</span>', texto: 'Lunes a jueves. La salida de la oficina sabe mejor en una casa de 1917.',
+    cta: 'Aparta tu mesa de las 6', msg: 'Hola, vengo de la página por el 2×1 en cerveza de 6 a 6:30. Quiero apartar mesa para __ personas el día __.' };
+  var BOTELLA = { icono: '🍾', titulo: 'Viernes de botella <span>y el entremés va por la casa</span>', texto: 'En la compra de una botella, Entremés Licenciado de cortesía ($425 en carta). Para el grupo de amigos o el equipo.',
+    cta: 'Aparta tu mesa de hoy', msg: 'Hola, vengo de la página por la botella del viernes con Entremés Licenciado. Quiero apartar mesa para __ personas hoy a las __.' };
+  function pintar() {
+    var t = horaCDMX(), d = t.dia, m = t.min, lj = d >= 1 && d <= 4, vie = d === 5, finde = d === 0 || d === 6;
+    var est = vie ? BOTELLA : CERVEZA, reloj, ahora = false, cta = est.cta, msg = est.msg;
+    if (lj) {
+      if (m < 1080) reloj = 'Hoy · empieza en ' + falta(1080 - m);
+      else if (m < 1110) { reloj = '¡Es ahora! Quedan ' + (1110 - m) + ' min'; ahora = true; cta = 'Voy para allá'; msg = 'Hola, vengo de la página por el 2×1 en cerveza de 6 a 6:30. Vamos para allá, somos __ personas.'; }
+      else if (m < 1140) reloj = 'Ya pasó · siguen el 3×2 en cerveza y el 2×1 en cocteles hasta las 7';
+      else reloj = d === 4 ? 'Vuelve el lunes a las 6:00 pm' : 'Mañana a las 6:00 pm';
+    } else if (vie) {
+      if (m < 780) reloj = 'Hoy desde la 1:00 pm';
+      else if (m < 1320) { reloj = '¡Hoy, todo el día!'; ahora = true; }
+      else { reloj = 'Se acabó por hoy · el lunes vuelve el 2×1 de 6 a 6:30'; cta = 'Reserva tu mesa'; msg = 'Hola, vengo de la página. Quiero reservar mesa para __ personas el día __ a las __.'; }
+    } else {
+      reloj = 'Vuelve el lunes a las 6:00 pm';
+      cta = 'Reserva tu mesa'; msg = 'Hola, vengo de la página. Quiero reservar mesa para __ personas el día __ a las __.';
+    }
+    $('ppEy').textContent = finde ? 'Promociones de lunes a viernes' : 'Promociones de la casa';
+    $('ppAviso').hidden = !finde;
+    if (finde) $('ppAviso').innerHTML = '<b>Hoy no hay promociones.</b> El fin de semana es de las familias: te esperamos ' + (d === 6 ? 'de 1 a 10 pm' : 'de 1 a 8 pm') + '. Las promociones vuelven el lunes.';
+    $('ppIcono').textContent = est.icono; $('ppTitulo').innerHTML = est.titulo; $('ppTexto').textContent = est.texto;
+    $('ppReloj').textContent = reloj; $('ppReloj').classList.toggle('ahora', ahora);
+    $('ppCta').textContent = cta; $('ppCta').href = wa(msg);
+    /* Etiqueta en cada promoción: «Ahora» si corre en este momento, «Hoy» si todavía toca hoy */
+    [].forEach.call($('ppLista').children, function (li) {
+      li.hidden = vie ? li.dataset.oculto === 'vie' : li.dataset.solo === 'vie';
+      var tag = li.querySelector('.pp-tag'); if (tag) tag.remove();
+      var otro = li.dataset.d.indexOf(String(d)) < 0; li.classList.toggle('otro', otro);
+      if (otro) { li.classList.remove('hoy'); return; }
+      var estado = '';
+      li.dataset.h.split(',').forEach(function (r) { var a = r.split('-'); if (m >= +a[0] && m < +a[1]) estado = 'Ahora'; else if (m < +a[0] && !estado) estado = 'Hoy'; });
+      li.classList.toggle('hoy', !!estado);
+      if (estado) { var e = document.createElement('em'); e.className = 'pp-tag' + (estado === 'Ahora' ? ' ya' : ''); e.textContent = estado; li.querySelector('b').appendChild(e); }
+    });
   }
   var antes = null;
-  function abrir() { antes = document.activeElement; reloj(); pop.hidden = false; requestAnimationFrame(function () { pop.classList.add('on'); }); pop.querySelector('.pp-x').focus(); document.documentElement.classList.add('pp-abierto'); }
+  function abrir() { antes = document.activeElement; pintar(); pop.hidden = false; requestAnimationFrame(function () { pop.classList.add('on'); }); pop.querySelector('.pp-x').focus(); document.documentElement.classList.add('pp-abierto'); }
   function cerrar() { pop.classList.remove('on'); document.documentElement.classList.remove('pp-abierto'); setTimeout(function () { pop.hidden = true; }, 250); try { sessionStorage.setItem('tqPromoPop', '1'); } catch (e) {} if (antes && antes.focus) antes.focus(); }
   pop.addEventListener('click', function (e) { if (e.target.closest('[data-cerrar]')) cerrar(); else if (e.target.closest('a')) try { sessionStorage.setItem('tqPromoPop', '1'); } catch (x) {} });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pop.hidden) cerrar(); });
+  setInterval(function () { if (!pop.hidden) pintar(); }, 30000);
   if (!visto) setTimeout(abrir, 1200);
 })();
 (function () {
