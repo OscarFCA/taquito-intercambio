@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lobster&family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Montserrat:wght@400;500;600;700;800&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="home.css?v=2">
+<link rel="stylesheet" href="home.css?v=3">
 
 <!-- MEDICIÓN: pega aquí la etiqueta de Google Analytics 4 (G-XXXXXXX) y, si hay pauta, el píxel de Meta.
      Los botones ya mandan eventos: whatsapp_click, cta_click y directions_click. -->
@@ -259,7 +259,55 @@
 
 <a class="barra-movil" data-ev="whatsapp_click" data-src="barra_movil" href="https://wa.me/525554327820?text=Hola%2C%20quiero%20reservar%20una%20mesa%20en%20El%20Taquito%20para%20__%20personas%20el%20d%C3%ADa%20__%20a%20las%20__.%20(Vengo%20de%20la%20p%C3%A1gina)" target="_blank" rel="noopener">Reserva por WhatsApp</a>
 
+<!-- Pop de promociones: sale una vez por visita. Promociones acordadas el 19-nov (Estrategia 360°, 10.3) -->
+<div class="promo-pop" id="promoPop" role="dialog" aria-modal="true" aria-labelledby="ppTitulo" hidden>
+  <div class="pp-fondo" data-cerrar></div>
+  <div class="pp-caja">
+    <button class="pp-x" type="button" data-cerrar aria-label="Cerrar promociones">×</button>
+    <div class="eyebrow">Promociones de la casa</div>
+    <div class="pp-estrella">
+      <span class="pp-chela" aria-hidden="true">🍻</span>
+      <h2 id="ppTitulo">Llega de 6 a 6:30 <span>y la cerveza es 2×1</span></h2>
+      <p>Lunes a jueves. La salida de la oficina sabe mejor en una casa de 1917.</p>
+      <b class="pp-reloj" id="ppReloj"></b>
+    </div>
+    <ul class="pp-lista">
+      <li><b>2×1 en coctelería</b><span>Lunes a jueves · 3 a 7 pm · tequila, ron o brandy</span></li>
+      <li><b>3×2 en cerveza</b><span>Lunes a jueves · 3 a 6 pm y 6:30 a 7 pm</span></li>
+      <li><b>Menú ejecutivo $159</b><span>Lunes a jueves · 1 a 4 pm · sopa, arroz, plato fuerte, postre y agua</span></li>
+      <li><b>Viernes de botella</b><span>En la compra de una botella, Entremés Licenciado de cortesía</span></li>
+      <li><b>Tu postal de Intercambio con Sabor</b><span>Créala y llévate 2×1 en bebidas o 10% en tu consumo · lunes a viernes · <a href="https://eltaquito.com.mx/postal/#crea" data-ev="cta_click" data-src="popup_postal">crear mi postal</a></span></li>
+    </ul>
+    <a class="btn btn-rojo pp-cta" data-ev="whatsapp_click" data-src="popup" href="https://wa.me/525554327820?text=Hola%2C%20vengo%20de%20la%20p%C3%A1gina%20por%20el%202%C3%971%20en%20cerveza%20de%206%20a%206%3A30.%20Quiero%20apartar%20mesa%20para%20__%20personas%20el%20d%C3%ADa%20__." target="_blank" rel="noopener">Aparta tu mesa de las 6</a>
+    <button class="pp-cerrar" type="button" data-cerrar>Ver la página</button>
+    <p class="pp-letra">Promociones no acumulables. Una promoción por cliente. Válidas en los días y horarios indicados, hasta agotar existencias.</p>
+  </div>
+</div>
+
 <script>
+(function () {
+  /* Pop de promociones: una vez por visita, se cierra con la X, el fondo, «Ver la página» o Esc */
+  var pop = document.getElementById('promoPop'); if (!pop) return;
+  var visto = false; try { visto = sessionStorage.getItem('tqPromoPop') === '1'; } catch (e) {}
+  function horaCDMX() {
+    var p = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/Mexico_City', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' })
+      .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+    return { dia: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday), min: (+p.hour) * 60 + (+p.minute) };
+  }
+  function reloj() {
+    var t = horaCDMX(), lj = t.dia >= 1 && t.dia <= 4, el = document.getElementById('ppReloj'), txt;
+    if (lj && t.min >= 1080 && t.min < 1110) txt = '¡Es ahora! Quedan ' + (1110 - t.min) + ' minutos';
+    else if (lj && t.min < 1080) { var f = 1080 - t.min, h = Math.floor(f / 60), m = f % 60; txt = 'Hoy · empieza en ' + (h ? h + ' h ' : '') + m + ' min'; }
+    else txt = t.dia >= 0 && t.dia <= 3 && !(lj && t.min >= 1110) ? 'Hoy a las 6:00 pm' : (t.dia >= 0 && t.dia <= 3 ? 'Mañana a las 6:00 pm' : 'El lunes a las 6:00 pm');
+    el.textContent = txt; el.classList.toggle('ahora', /Es ahora/.test(txt));
+  }
+  var antes = null;
+  function abrir() { antes = document.activeElement; reloj(); pop.hidden = false; requestAnimationFrame(function () { pop.classList.add('on'); }); pop.querySelector('.pp-x').focus(); document.documentElement.classList.add('pp-abierto'); }
+  function cerrar() { pop.classList.remove('on'); document.documentElement.classList.remove('pp-abierto'); setTimeout(function () { pop.hidden = true; }, 250); try { sessionStorage.setItem('tqPromoPop', '1'); } catch (e) {} if (antes && antes.focus) antes.focus(); }
+  pop.addEventListener('click', function (e) { if (e.target.closest('[data-cerrar]')) cerrar(); else if (e.target.closest('a')) try { sessionStorage.setItem('tqPromoPop', '1'); } catch (x) {} });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pop.hidden) cerrar(); });
+  if (!visto) setTimeout(abrir, 1200);
+})();
 (function () {
   /* Eventos de medición: funcionan en cuanto se pegue GA4 o el píxel de Meta */
   document.addEventListener('click', function (e) {
