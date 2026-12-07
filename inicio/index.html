@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lobster&family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Montserrat:wght@400;500;600;700;800&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="home.css?v=4">
+<link rel="stylesheet" href="home.css?v=7">
 
 <!-- MEDICIÓN: pega aquí la etiqueta de Google Analytics 4 (G-XXXXXXX) y, si hay pauta, el píxel de Meta.
      Los botones ya mandan eventos: whatsapp_click, cta_click y directions_click. -->
@@ -264,7 +264,9 @@
   <div class="pp-fondo" data-cerrar></div>
   <div class="pp-caja">
     <button class="pp-x" type="button" data-cerrar aria-label="Cerrar promociones">×</button>
-    <div class="eyebrow">Promociones de la casa</div>
+    <div class="pp-cuerpo">
+    <div class="eyebrow pp-ey">Promociones de la casa</div>
+    <div class="pp-grid">
     <div class="pp-estrella">
       <span class="pp-chela" aria-hidden="true">🍻</span>
       <h2 id="ppTitulo">Llega de 6 a 6:30 <span>y la cerveza es 2×1</span></h2>
@@ -278,9 +280,13 @@
       <li><b>Viernes de botella</b><span>En la compra de una botella, Entremés Licenciado de cortesía</span></li>
       <li><b>Tu postal de Intercambio con Sabor</b><span>Créala y llévate 2×1 en bebidas o 10% en tu consumo · lunes a viernes · <a href="https://eltaquito.com.mx/postal/#crea" data-ev="cta_click" data-src="popup_postal">crear mi postal</a></span></li>
     </ul>
-    <a class="btn btn-rojo pp-cta" data-ev="whatsapp_click" data-src="popup" href="https://wa.me/525554327820?text=Hola%2C%20vengo%20de%20la%20p%C3%A1gina%20por%20el%202%C3%971%20en%20cerveza%20de%206%20a%206%3A30.%20Quiero%20apartar%20mesa%20para%20__%20personas%20el%20d%C3%ADa%20__." target="_blank" rel="noopener">Aparta tu mesa de las 6</a>
-    <button class="pp-cerrar" type="button" data-cerrar>Ver la página</button>
+    </div>
     <p class="pp-letra">Promociones no acumulables. Una promoción por cliente. Válidas en los días y horarios indicados, hasta agotar existencias.</p>
+    </div>
+    <div class="pp-pie">
+    <a class="btn btn-rojo pp-cta" data-ev="whatsapp_click" data-src="popup" href="https://wa.me/525554327820?text=Hola%2C%20vengo%20de%20la%20p%C3%A1gina%20por%20el%202%C3%971%20en%20cerveza%20de%206%20a%206%3A30.%20Quiero%20apartar%20mesa%20para%20__%20personas%20el%20d%C3%ADa%20__." target="_blank" rel="noopener">Aparta tu mesa de las 6</a>
+    <button class="pp-cerrar" type="button" data-cerrar><span class="pp-largo">Ver la página</span><span class="pp-corto">Cerrar</span></button>
+    </div>
   </div>
 </div>
 
