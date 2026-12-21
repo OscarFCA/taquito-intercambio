@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lobster&family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Montserrat:wght@400;500;600;700;800&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="home.css?v=9">
+<link rel="stylesheet" href="home.css?v=10">
 
 <!-- MEDICIÓN: pega aquí la etiqueta de Google Analytics 4 (G-XXXXXXX) y, si hay pauta, el píxel de Meta.
      Los botones ya mandan eventos: whatsapp_click, cta_click y directions_click. -->
@@ -271,6 +271,8 @@
     <div class="pp-cuerpo">
     <div class="eyebrow pp-ey" id="ppEy">Promociones de la casa</div>
     <p class="pp-aviso" id="ppAviso" hidden></p>
+    <!-- Horario de fiestas: cada fecha se quita sola cuando pasa y el bloque desaparece después del 1 de enero de 2027 (lista FIESTAS en el script) -->
+    <div class="pp-fiestas" id="ppFiestas" hidden><b>Horario de fiestas</b><ul id="ppFiestasLista"></ul></div>
     <div class="pp-grid">
     <div class="pp-estrella">
       <span class="pp-chela" id="ppIcono" aria-hidden="true">🍻</span>
@@ -302,13 +304,34 @@
   var pop = document.getElementById('promoPop'); if (!pop) return;
   var $ = function (id) { return document.getElementById(id); };
   var visto = false; try { visto = sessionStorage.getItem('tqPromoPop') === '1'; } catch (e) {}
+  /* Pruebas: ?promo=DIA,HHMM (0 domingo … 6 sábado) o ?fecha=AAAA-MM-DD&hora=HHMM */
   var prueba = (location.search.match(/[?&]promo=(\d),(\d{3,4})/) || []);
-  if (prueba.length) visto = false;
+  var pFecha = (location.search.match(/[?&]fecha=(\d{4}-\d\d-\d\d)/) || [])[1];
+  var pHora = (location.search.match(/[?&]hora=(\d{3,4})/) || [])[1];
+  if (prueba.length || pFecha) visto = false;
+  function aMin(hhmm) { hhmm = +hhmm; return Math.floor(hhmm / 100) * 60 + hhmm % 100; }
   function horaCDMX() {
-    if (prueba.length) { var hh = +prueba[2]; return { dia: +prueba[1], min: Math.floor(hh / 100) * 60 + hh % 100 }; }
-    var p = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/Mexico_City', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' })
+    if (pFecha) return { fecha: pFecha, dia: new Date(pFecha + 'T12:00:00Z').getUTCDay(), min: pHora ? aMin(pHora) : 720 };
+    if (prueba.length) return { fecha: '', dia: +prueba[1], min: aMin(prueba[2]) };
+    var p = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' })
       .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
-    return { dia: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday), min: (+p.hour % 24) * 60 + (+p.minute) };
+    return { fecha: p.year + '-' + p.month + '-' + p.day, dia: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday), min: (+p.hour % 24) * 60 + (+p.minute) };
+  }
+  /* Horario de fiestas. Cada fila se muestra hasta que pasa su día; cierra = minuto del día en que se cierra */
+  var FIESTAS = [
+    { f: '2026-12-24', dia: 'Jueves 24 de diciembre', h: '10 am a 7 pm', cierra: 1140 },
+    { f: '2026-12-25', dia: 'Viernes 25 de diciembre', cerrado: 'Navidad', vuelve: 'mañana, sábado 26, de 1 a 10 pm' },
+    { f: '2026-12-31', dia: 'Jueves 31 de diciembre', h: '10 am a 7 pm', cierra: 1140 },
+    { f: '2027-01-01', dia: 'Viernes 1 de enero', cerrado: 'Año Nuevo', vuelve: 'mañana, sábado 2, de 1 a 10 pm' }
+  ];
+  function fiestas(t) {
+    var vis = FIESTAS.filter(function (x) { return !t.fecha || x.f >= t.fecha; }), hoy = null;
+    $('ppFiestas').hidden = !vis.length;
+    $('ppFiestasLista').innerHTML = vis.map(function (x) {
+      var es = x.f === t.fecha; if (es) hoy = x;
+      return '<li' + (es ? ' class="hoy"' : '') + '><span>' + x.dia + (es ? ' <em class="pp-tag ya">Hoy</em>' : '') + '</span><b>' + (x.cerrado ? 'Cerrado' : x.h) + '</b></li>';
+    }).join('');
+    return hoy;
   }
   function falta(m) { var h = Math.floor(m / 60), r = m % 60; return ((h ? h + ' h ' : '') + (r || !h ? r + ' min' : '')).trim(); }
   function wa(t) { return 'https://wa.me/525554327820?text=' + encodeURIComponent(t); }
@@ -319,6 +342,7 @@
   function pintar() {
     var t = horaCDMX(), d = t.dia, m = t.min, lj = d >= 1 && d <= 4, vie = d === 5, finde = d === 0 || d === 6;
     var est = vie ? BOTELLA : CERVEZA, reloj, ahora = false, cta = est.cta, msg = est.msg;
+    var fiesta = fiestas(t), cerrado = fiesta && (fiesta.cerrado || m >= fiesta.cierra);
     if (lj) {
       if (m < 1080) reloj = 'Hoy · empieza en ' + falta(1080 - m);
       else if (m < 1110) { reloj = '¡Es ahora! Quedan ' + (1110 - m) + ' min'; ahora = true; cta = 'Voy para allá'; msg = 'Hola, vengo de la página por el 2×1 en cerveza de 6 a 6:30. Vamos para allá, somos __ personas.'; }
@@ -332,9 +356,18 @@
       reloj = 'Vuelve el lunes a las 6:00 pm';
       cta = 'Reserva tu mesa'; msg = 'Hola, vengo de la página. Quiero reservar mesa para __ personas el día __ a las __.';
     }
+    if (fiesta && fiesta.cerrado) {
+      reloj = 'Hoy cerramos · el lunes vuelve el 2×1 de 6 a 6:30'; ahora = false;
+      cta = 'Reserva tu mesa'; msg = 'Hola, vengo de la página. Quiero reservar mesa para __ personas el día __ a las __.';
+    } else if (fiesta && m >= fiesta.cierra) {
+      reloj = 'Hoy cerramos a las 7 pm · el lunes vuelve el 2×1'; ahora = false;
+    }
     $('ppEy').textContent = finde ? 'Promociones de lunes a viernes' : 'Promociones de la casa';
-    $('ppAviso').hidden = !finde;
-    if (finde) $('ppAviso').innerHTML = '<b>Hoy no hay promociones.</b> El fin de semana es de las familias: te esperamos ' + (d === 6 ? 'de 1 a 10 pm' : 'de 1 a 8 pm') + '. Las promociones vuelven el lunes.';
+    var aviso = '';
+    if (fiesta && fiesta.cerrado) aviso = '<b>Hoy cerramos por ' + fiesta.cerrado + '.</b> Te esperamos ' + fiesta.vuelve + '.';
+    else if (fiesta) aviso = '<b>Hoy abrimos de ' + fiesta.h + '.</b> Horario especial de fiestas.';
+    else if (finde) aviso = '<b>Hoy no hay promociones.</b> El fin de semana es de las familias: te esperamos ' + (d === 6 ? 'de 1 a 10 pm' : 'de 1 a 8 pm') + '. Las promociones vuelven el lunes.';
+    $('ppAviso').hidden = !aviso; $('ppAviso').innerHTML = aviso;
     $('ppIcono').textContent = est.icono; $('ppTitulo').innerHTML = est.titulo; $('ppTexto').textContent = est.texto;
     $('ppReloj').textContent = reloj; $('ppReloj').classList.toggle('ahora', ahora);
     $('ppCta').textContent = cta; $('ppCta').href = wa(msg);
@@ -342,7 +375,7 @@
     [].forEach.call($('ppLista').children, function (li) {
       li.hidden = vie ? li.dataset.oculto === 'vie' : li.dataset.solo === 'vie';
       var tag = li.querySelector('.pp-tag'); if (tag) tag.remove();
-      var otro = li.dataset.d.indexOf(String(d)) < 0; li.classList.toggle('otro', otro);
+      var otro = cerrado || li.dataset.d.indexOf(String(d)) < 0; li.classList.toggle('otro', otro);
       if (otro) { li.classList.remove('hoy'); return; }
       var estado = '';
       li.dataset.h.split(',').forEach(function (r) { var a = r.split('-'); if (m >= +a[0] && m < +a[1]) estado = 'Ahora'; else if (m < +a[0] && !estado) estado = 'Hoy'; });

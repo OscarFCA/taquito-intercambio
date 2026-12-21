@@ -286,3 +286,11 @@ section{padding:72px 0}
 .pp-lista li.hoy{border-left-color:var(--rojo)}
 .pp-lista li[hidden]{display:none}
 .pp-lista li.otro{opacity:.62}
+.pp-fiestas{margin:10px 0 4px;border:2px solid var(--rojo);border-radius:12px;padding:12px 14px;background:#fffaf0}
+.pp-fiestas>b{display:block;font:700 12px Montserrat;letter-spacing:.18em;text-transform:uppercase;color:var(--rojo);margin-bottom:6px}
+.pp-fiestas ul{list-style:none;display:grid;gap:4px}
+.pp-fiestas li{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:4px 0;border-bottom:1px dashed #d8cba5}
+.pp-fiestas li:last-child{border-bottom:0}
+.pp-fiestas li b{white-space:nowrap;color:var(--verde)}
+.pp-fiestas li.hoy b{color:var(--rojo)}
+.pp-fiestas li .pp-tag{margin-left:4px}
